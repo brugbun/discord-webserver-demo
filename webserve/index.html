@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Send Message</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 400px; margin: 2rem auto; }
+    label { display: block; margin-top: 1rem; }
+    input, textarea { width: 100%; padding: 0.5rem; margin-top: 0.3rem; }
+    button { margin-top: 1rem; padding: 0.7rem 1.5rem; }
+    #status { margin-top: 1rem; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <h1>Send a Message</h1>
+
+  <form id="messageForm">
+    <label for="username">Username</label>
+    <input type="text" id="username" required />
+
+    <label for="message">Message</label>
+    <textarea id="message" rows="4" required></textarea>
+
+    <button type="submit">Send</button>
+  </form>
+
+  <div id="status"></div>
+
+  <script>
+    const form = document.getElementById('messageForm');
+    const status = document.getElementById('status');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        username: document.getElementById('username').value.trim(),
+        content: document.getElementById('message').value.trim(),
+        timestamp: new Date().toISOString()
+      };
+
+      try {
+        const response = await fetch('/ctx', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) {
+          throw new Error(`Server error: ${response.status}`);
+        }
+
+        status.textContent = 'Message sent successfully!';
+        form.reset();
+      } catch (err) {
+        status.textContent = `Error sending message: ${err.message}`;
+      }
+    });
+  </script>
+
+</body>
+</html>
+
